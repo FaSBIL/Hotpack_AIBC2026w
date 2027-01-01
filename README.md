@@ -20,7 +20,16 @@ docker compose up --build -d
 - 서버 상태: http://localhost:8000/health
 - API 문서: http://localhost:8000/docs
 
-`api/`와 `web/`의 코드를 고치면 바로 반영됩니다. 패키지를 바꿨다면 위 실행 명령을 다시 쓰고, `web` 패키지는 `docker compose restart web`도 실행합니다.
+`api/`와 `web/`의 코드를 고치면 바로 반영됩니다. 다른 사람이 바꾼 패키지를 받았다면 위 실행 명령을 다시 쓰고, `web` 패키지는 `docker compose restart web`도 실행합니다.
+
+서버(`api`) 패키지는 uv로 관리합니다. 실행 중인 컨테이너에서 추가하거나 뺍니다.
+
+```bash
+docker compose exec api uv add <패키지>
+docker compose exec api uv remove <패키지>
+```
+
+내 폴더의 `api/pyproject.toml`과 `api/uv.lock`이 함께 바뀝니다. 두 파일을 같이 커밋합니다.
 
 종료:
 
@@ -39,6 +48,8 @@ web/                 React (JavaScript) 담당자 화면
 api/
   main.py            API 주소
   pipeline.py        MatchPipeline: 전체 순서 (지금은 가짜 추천)
+  pyproject.toml     서버 패키지 목록
+  uv.lock            설치할 정확한 버전 (uv가 만들며 직접 고치지 않음)
 data/                가상 전문가·사례 CSV
 ```
 
@@ -60,6 +71,8 @@ api/
   models.py          [추가 예정] DB 표 (SQLAlchemy)
   db.py              [추가 예정] DB 연결
   worker.py          [추가 예정] 임베딩 작업
+  pyproject.toml     서버 패키지 목록
+  uv.lock            설치할 정확한 버전
 db/                  [추가 예정] init.sql, load_data.py
 data/                가상 전문가·사례 CSV
 experiments/run.py   [추가 예정] 비교 실험
