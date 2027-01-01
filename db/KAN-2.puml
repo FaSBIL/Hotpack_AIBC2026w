@@ -1,0 +1,138 @@
+@startuml
+left to right direction
+hide circle
+hide methods
+skinparam dpi 190
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 52
+skinparam ranksep 60
+skinparam defaultFontName Malgun Gothic
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam classFontSize 16
+skinparam classAttributeFontName Consolas
+skinparam classAttributeFontSize 14
+skinparam classBorderColor #526B83
+skinparam arrowColor #39556D
+skinparam classBackgroundColor #FFFFFF
+skinparam classHeaderBackgroundColor #E0EDF8
+skinparam padding 2
+title <color:#143857>HOTPACK   /   전문가 매칭 데이터베이스   ·   KAN-2 v1.1</color>
+
+entity experts #header:DAEAFB {
+  * expert_id : text <<PK>>
+  * is_virtual : boolean
+  * type : text
+  * field : text
+  * process : text
+  * region : text
+    travel_regions : text[]
+  * affiliation : text
+  * career_years : integer
+  * last_active_year : smallint
+  * availability : text
+}
+
+entity cases #header:DAEAFB {
+  * case_id : text <<PK>>
+  * expert_id : text <<FK>>
+  * process : text
+  * problem_type : text
+    materials : text[]
+  * symptom : text
+  * cause : text
+  * action : text
+  * result : text
+  * year : smallint
+  * verification : text
+  * updated_at : timestamptz <<auto>>
+}
+
+entity embedding_models #header:D5F4EB {
+  * model_key : text <<PK>>
+  * dimensions : integer
+}
+
+entity embedding_jobs #header:D5F4EB {
+  * job_id : bigint <<PK,auto>>
+  * case_id : text <<FK>>
+  * model_key : text <<FK>>
+  * status : text
+  * attempts : integer
+    locked_at : timestamptz
+    last_error : text
+}
+
+entity case_embeddings #header:D5F4EB {
+  * case_id : text <<PK,FK>>
+  * model_key : text <<PK,FK>>
+  * embedding : vector
+    dimensions : integer <<FK,auto>>
+}
+
+entity requests #header:EAE3FF {
+  * request_id : bigint <<PK,auto>>
+  * masked_text : text
+    question : text
+    masked_answer : text
+  * decision : text
+  * analysis : jsonb
+  * status : text
+  * updated_at : timestamptz <<auto>>
+    notified_at : timestamptz
+  * created_at : timestamptz
+}
+
+entity match_runs #header:EAE3FF {
+  * run_id : bigint <<PK,auto>>
+  * request_id : bigint <<FK>>
+  * method : text
+    model_key : text <<FK>>
+  * ranker : text
+    candidate_count : integer
+  * outcome : text
+    latency_ms : integer
+    cost_krw : numeric(12,4)
+  * created_at : timestamptz
+}
+
+entity recommendations #header:EAE3FF {
+  * run_id : bigint <<PK,FK>>
+  * expert_id : text <<PK,FK>>
+  * rank_no : smallint
+  * score : double precision
+    reason : text
+}
+
+entity recommendation_cases #header:EAE3FF {
+  * run_id : bigint <<PK,FK>>
+  * expert_id : text <<PK,FK>>
+  * case_id : text <<PK,FK>>
+}
+
+entity selections #header:FFE8CD {
+  * request_id : bigint <<PK,FK>>
+  * run_id : bigint <<FK>>
+  * expert_id : text <<FK>>
+  * selected_at : timestamptz
+}
+
+experts ||--o{ cases
+embedding_models ||--o{ embedding_jobs
+cases ||--o{ embedding_jobs
+embedding_models ||--o{ case_embeddings
+cases ||--o{ case_embeddings
+requests ||--o{ match_runs
+embedding_models |o--o{ match_runs
+match_runs ||--o{ recommendations
+experts ||--o{ recommendations
+recommendations ||--o{ recommendation_cases
+cases ||--o{ recommendation_cases
+match_runs ||--o| selections
+recommendations ||--o| selections
+
+legend center
+  PK = 기본키    FK = 외래키    * 필수   |   실행당 최대 10명 추천 · 의뢰당 최대 1명 선택
+endlegend
+@enduml
