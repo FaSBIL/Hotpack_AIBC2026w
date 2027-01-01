@@ -1,0 +1,24 @@
+services:
+  api:
+    build: ./api
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      WATCHFILES_FORCE_POLLING: "true" # 윈도우에서 고친 코드를 바로 반영
+    volumes:
+      - ./api:/app
+
+  web:
+    image: node:24-slim
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./web:/app
+      - node_modules:/app/node_modules # 윈도우용 패키지와 섞이지 않게 따로 둔다
+    depends_on:
+      - api
+
+volumes:
+  node_modules:
