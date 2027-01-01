@@ -1,0 +1,23 @@
+body {
+  max-width: 720px;
+  margin: 40px auto;
+  padding: 0 16px;
+  font-family: sans-serif;
+  line-height: 1.6;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+}
+
+.notice {
+  padding: 8px 12px;
+  background: #fff4d6;
+}
+
+.error {
+  color: #b00020;
+}
