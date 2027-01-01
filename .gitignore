@@ -3,3 +3,13 @@ node_modules/
 dist/
 __pycache__/
 .venv/
+.env.*
+!.env.example
+.pytest_cache/
+*.py[cod]
+.vscode/
+.idea/
+data/local/
+*.log
+*.pem
+*.key
